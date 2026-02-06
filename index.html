@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Master Data Center Inventory & Operation</title>
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: #0f172a;
+        color: #e5e7eb;
+        margin: 0;
+        padding: 20px;
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #38bdf8;
+    }
+
+    .toolbar {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+    input {
+        padding: 8px;
+        width: 250px;
+        border-radius: 6px;
+        border: none;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #020617;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    th, td {
+        padding: 10px;
+        text-align: center;
+        border-bottom: 1px solid #1e293b;
+        font-size: 14px;
+    }
+
+    th {
+        background: #020617;
+        color: #7dd3fc;
+        position: sticky;
+        top: 0;
+    }
+
+    tr:hover {
+        background: #020617;
+    }
+
+    .status {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .pause { background: #475569; }
+    .progress { background: #facc15; color: #000; }
+    .verified { background: #38bdf8; }
+    .completed { background: #22c55e; }
+
+    select {
+        background: #020617;
+        color: white;
+        border-radius: 6px;
+        padding: 4px;
+    }
+
+    .ticket {
+        font-family: monospace;
+        color: #fca5a5;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>MASTER DATA CENTER INVENTORY & OPERATION</h1>
+
+<div class="toolbar">
+    <input type="text" id="search" placeholder="Search Rack / Host / VLAN..." onkeyup="filterTable()">
+</div>
+
+<table id="dcTable">
+<thead>
+<tr>
+    <th>Rack</th>
+    <th>Rack U</th>
+    <th>Host Server</th>
+    <th>VM List</th>
+    <th>VLAN</th>
+    <th>Power PDU</th>
+    <th>No Ticket</th>
+    <th>Status</th>
+    <th>Checklist</th>
+    <th>Keterangan</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+    <td>RACK-A01</td>
+    <td>U12–U16</td>
+    <td>host-gdc-01</td>
+    <td>vm-db-01, vm-app-01</td>
+    <td>VLAN-120</td>
+    <td>PDU-A / Outlet 12</td>
+    <td class="ticket">INC-239811</td>
+    <td>
+        <span class="status progress">ON PROGRESS</span>
+    </td>
+    <td>
+        <select onchange="updateStatus(this)">
+            <option>Pause</option>
+            <option selected>On Progress</option>
+            <option>Verified</option>
+            <option>Completed</option>
+        </select>
+    </td>
+    <td>Disk replacement ongoing</td>
+</tr>
+
+<tr>
+    <td>RACK-B07</td>
+    <td>U30–U34</td>
+    <td>host-gdc-22</td>
+    <td>vm-monitor</td>
+    <td>VLAN-210</td>
+    <td>PDU-B / Outlet 5</td>
+    <td class="ticket">CHG-553901</td>
+    <td>
+        <span class="status completed">COMPLETED</span>
+    </td>
+    <td>
+        <select onchange="updateStatus(this)">
+            <option>Pause</option>
+            <option>On Progress</option>
+            <option>Verified</option>
+            <option selected>Completed</option>
+        </select>
+    </td>
+    <td>Network migration success</td>
+</tr>
+</tbody>
+</table>
+
+<script>
+function updateStatus(select) {
+    const statusCell = select.parentElement.previousElementSibling;
+    const statusSpan = statusCell.querySelector('.status');
+    const value = select.value;
+
+    statusSpan.className = 'status';
+
+    if (value === 'Pause') {
+        statusSpan.classList.add('pause');
+        statusSpan.innerText = 'PAUSE';
+    } else if (value === 'On Progress') {
+        statusSpan.classList.add('progress');
+        statusSpan.innerText = 'ON PROGRESS';
+    } else if (value === 'Verified') {
+        statusSpan.classList.add('verified');
+        statusSpan.innerText = 'VERIFIED';
+    } else {
+        statusSpan.classList.add('completed');
+        statusSpan.innerText = 'COMPLETED';
+    }
+}
+
+function filterTable() {
+    const input = document.getElementById('search').value.toLowerCase();
+    const rows = document.querySelectorAll('#dcTable tbody tr');
+
+    rows.forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(input) ? '' : 'none';
+    });
+}
+</script>
+
+</body>
+</html>
